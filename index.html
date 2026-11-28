@@ -859,7 +859,7 @@
   .st-legenda b{color:var(--biru-tua);margin-left:auto;padding-left:14px;text-align:right;font-variant-numeric:tabular-nums}
   .st-bar{position:relative;width:100%;height:220px}
   .st-bar.tinggi{height:250px}
-  .st-bar.profesi{height:380px}
+  .st-bar.profesi{height:290px}
   .st-ket{margin-top:10px;font-size:.66rem;color:var(--abu);line-height:1.5}
 
   /* Modal konfirmasi keluar */
@@ -1227,7 +1227,7 @@
   .subform-isi:not(.penuh){padding:24px max(24px,calc((100% - var(--lb)) / 2)) 32px}
   .st-bar{height:calc(220px * var(--z))}
   .st-bar.tinggi{height:calc(250px * var(--z))}
-  .st-bar.profesi{height:calc(380px * var(--z))}
+  .st-bar.profesi{height:calc(290px * var(--z))}
   .st-donut .wadah{width:calc(130px * var(--z));height:calc(130px * var(--z))}
 
   .daftar-menu{display:grid;grid-template-columns:1fr 1fr}
@@ -1811,6 +1811,14 @@
     <div class="mf-kotak" role="dialog" aria-modal="true" aria-labelledby="msJudul">
       <div class="mf-kepala"><h3 id="msJudul">Data Statistik</h3><button type="button" id="msTutup" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
       <div class="mf-isi" id="msIsi"></div>
+    </div>
+  </div>
+
+  <!-- Modal rincian Profesi (pie chart cakupan kategori, dibuka dari batang chart Profesi) -->
+  <div class="mf-latar" id="modalProfesi" aria-hidden="true">
+    <div class="mf-kotak" role="dialog" aria-modal="true" aria-labelledby="mpJudul">
+      <div class="mf-kepala"><h3 id="mpJudul">Profesi</h3><button type="button" id="mpTutup" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="mf-isi" id="mpIsi"></div>
     </div>
   </div>
 
@@ -7297,31 +7305,84 @@ function htmlPrioritas(pr, gagal, idCerai){
 }
 /* Profesi di bawah Pendidikan: chart batang per kategori, warna berbeda tiap batang.
    Angka di batang = Jiwa (jumlah KK). Data: get_statistik_detail().pekerjaan[kategori] = { jiwa, kk } */
+/* 7 kategori. Elemen ke-4 = cakupan (rincian pie di modal); null = hanya 1 cakupan, batang tidak membuka modal. */
 const KATEGORI_PROFESI = [
-  ['PNS/PPPK', 'pns', '#1558c9'], ['Guru', 'guru', '#e11d74'], ['Dosen', 'dosen', '#f59e0b'],
-  ['Dokter', 'dokter', '#16a34a'], ['Apoteker', 'apoteker', '#06b6d4'], ['TNI', 'tni', '#4d7c0f'],
-  ['Polri', 'polri', '#1e3a8a'], ['Karyawan BUMN', 'bumn', '#8b5cf6'], ['Karyawan Swasta', 'swasta', '#ff8a1f'],
-  ['Wiraswasta/Lainnya', 'lainnya', '#0d9488'], ['Pensiunan', 'pensiunan', '#64748b']
+  { nama:'ASN',        kunci:'pns',       warna:'#1558c9', cakupan:null },
+  { nama:'Pendidikan', kunci:'pendidikan', warna:'#f59e0b', cakupan:[['Dosen','dosen','#f59e0b'], ['Guru','guru','#e11d74']] },
+  { nama:'Kesehatan',  kunci:'kesehatan',  warna:'#16a34a', cakupan:[['Dokter','dokter','#16a34a'], ['Apoteker','apoteker','#06b6d4']] },
+  { nama:'Keamanan',   kunci:'keamanan',   warna:'#1e3a8a', cakupan:[['TNI','tni','#4d7c0f'], ['Polri','polri','#1e3a8a'], ['Satpam','satpam','#64748b']] },
+  { nama:'Karyawan',   kunci:'karyawan',   warna:'#8b5cf6', cakupan:[['BUMN/D','bumn','#8b5cf6'], ['Swasta','swasta','#ff8a1f']] },
+  { nama:'Lainnya',    kunci:'lainnya',    warna:'#0d9488', cakupan:null },
+  { nama:'Pensiunan',  kunci:'pensiunan',  warna:'#64748b', cakupan:null }
 ];
+/* jiwa/KK satu kategori; bila fungsi SQL belum diperbarui (kelompok belum ada), jiwa dan KK dijumlah dari cakupannya */
+function dataProfesi(k, kat){
+  if (k[kat.kunci]) return k[kat.kunci];
+  if (!kat.cakupan) return {};
+  return kat.cakupan.reduce((h, c) => ({ jiwa:h.jiwa + (Number((k[c[1]] || {}).jiwa) || 0), kk:h.kk + (Number((k[c[1]] || {}).kk) || 0) }), { jiwa:0, kk:0 });
+}
 function htmlPekerjaan(d, idCanvas){
   if (!(d && d.pekerjaan)) return aksesPenuh ? `<div class="kosong" style="margin:12px 0"><i class="fa-solid fa-triangle-exclamation"></i>Data pekerjaan belum tersedia. Perbarui fungsi get_statistik_detail (06_dashboard_statistik.sql).</div>` : '';
   return `<div class="kr-sub">Profesi</div>
     <div class="st-bar profesi"><canvas id="${idCanvas}"></canvas></div>
-    <div class="st-ket">Angka pada batang: jumlah jiwa (jumlah KK)</div>`;
+    <div class="st-ket">Angka pada batang: jumlah jiwa (jumlah KK). Ketuk batang Pendidikan, Kesehatan, Keamanan, atau Karyawan untuk melihat pembagiannya.</div>`;
 }
 function gambarProfesi(canvas, d, daftar){
   const k = d && d.pekerjaan; if (!canvas || !k) return;
-  const v = KATEGORI_PROFESI.map(([, kunci]) => k[kunci] || {});
+  const v = KATEGORI_PROFESI.map(kat => dataProfesi(k, kat));
   const jiwa = v.map(x => Number(x.jiwa) || 0), kk = v.map(x => Number(x.kk) || 0);
   const opsi = opsiBar(true, false);
   opsi.layout.padding.right = 88;
+  opsi.interaction = { mode:'index', axis:'y', intersect:false };
   opsi.plugins.tooltip = { callbacks:{ label:(c) => `${fmt(jiwa[c.dataIndex])} jiwa • ${fmt(kk[c.dataIndex])} KK` } };
+  opsi.onHover = (e, els, chart) => { chart.canvas.style.cursor = els.length && KATEGORI_PROFESI[els[0].index].cakupan ? 'pointer' : 'default'; };
+  opsi.onClick = (e, els) => {
+    if (!els.length) return;
+    const kat = KATEGORI_PROFESI[els[0].index];
+    if (kat.cakupan) bukaModalProfesi(kat, k);     // ASN, Lainnya, Pensiunan: hanya 1 cakupan, tidak ada modal
+  };
   daftar.push(new Chart(canvas, { type:'bar',
-    data:{ labels:KATEGORI_PROFESI.map(x => x[0]),
+    data:{ labels:KATEGORI_PROFESI.map(x => x.nama),
       datasets:[{ label:'Jiwa', data:jiwa, teksNilai:jiwa.map((n, i) => `${fmt(n)} (${fmt(kk[i])} KK)`),
-        backgroundColor:KATEGORI_PROFESI.map(x => x[2]), borderRadius:6, maxBarThickness:22 }] },
+        backgroundColor:KATEGORI_PROFESI.map(x => x.warna), borderRadius:6, maxBarThickness:22 }] },
     options:opsi, plugins:[pluginNilai] }));
 }
+/* Modal pie chart: pembagian cakupan satu kategori profesi */
+let chartProfesi = null;
+function hapusChartProfesi(){ if (chartProfesi){ chartProfesi.destroy(); chartProfesi = null; } }
+function bukaModalProfesi(kat, k){
+  const modal = $('modalProfesi'), isi = $('mpIsi');
+  const sudahBuka = modal.classList.contains('tampil');
+  hapusChartProfesi();
+  const bagian = kat.cakupan.map(([nama, kunci, warna]) => ({ nama, warna, jiwa:Number((k[kunci] || {}).jiwa) || 0, kk:Number((k[kunci] || {}).kk) || 0 }));
+  const total = bagian.reduce((n, b) => n + b.jiwa, 0), tg = dataProfesi(k, kat);
+  $('mpJudul').innerHTML = `<i class="fa-solid fa-chart-pie"></i> ${esc(kat.nama)}`;
+  isi.scrollTop = 0;
+  isi.innerHTML = total === 0
+    ? '<div class="kosong" style="margin:24px 0"><i class="fa-solid fa-circle-info"></i>Belum ada data.</div>'
+    : `<div class="st-bar"><canvas id="mpPie"></canvas></div>
+       <div class="st-legenda" style="margin-top:14px">
+         ${bagian.map(b => `<span><i style="background:${b.warna}"></i>${esc(b.nama)}<b>${fmt(b.jiwa)} jiwa • ${fmt(b.kk)} KK</b></span>`).join('')}
+         <span style="margin-top:4px">Total ${esc(kat.nama)}<b>${fmt(total)} jiwa • ${fmt(Number(tg.kk) || 0)} KK</b></span>
+       </div>`;
+  modal.classList.add('tampil'); modal.setAttribute('aria-hidden', 'false');
+  if (!sudahBuka) bukaLapisan(tutupModalProfesi);
+  if (total === 0) return;
+  chartProfesi = new Chart($('mpPie'), { type:'pie',
+    data:{ labels:bagian.map(b => b.nama), datasets:[{ data:bagian.map(b => b.jiwa), backgroundColor:bagian.map(b => b.warna),
+      borderColor:'#fff', borderWidth:2, hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label:(c) => { const b = bagian[c.dataIndex]; return `${b.nama}: ${fmt(b.jiwa)} jiwa • ${fmt(b.kk)} KK (${Math.round(b.jiwa / total * 100)}%)`; } } } } } });
+}
+function tutupModalProfesi(){
+  const modal = $('modalProfesi');
+  modal.classList.remove('tampil'); modal.setAttribute('aria-hidden', 'true');
+  setTimeout(() => { if (!modal.classList.contains('tampil')){ hapusChartProfesi(); $('mpIsi').innerHTML = ''; } }, 320);
+}
+$('mpTutup').addEventListener('click', kembaliLapisan);
+$('modalProfesi').addEventListener('click', e => { if (e.target === e.currentTarget) kembaliLapisan(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('modalProfesi').classList.contains('tampil')) kembaliLapisan(); });
 function htmlGender(idDonut){
   const L = statistik.laki_laki || 0, P = statistik.perempuan || 0;
   return `<div class="kr-sub" style="margin-top:0">Menurut Jenis Kelamin</div>
@@ -7463,7 +7524,7 @@ $('dsGeser').addEventListener('click', (e) => {
 $('msTutup').addEventListener('click', kembaliLapisan);
 $('modalStat').addEventListener('click', e => { if (e.target === e.currentTarget) kembaliLapisan(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('modalStat').classList.contains('tampil')) kembaliLapisan();
+  if (e.key === 'Escape' && $('modalStat').classList.contains('tampil') && !$('modalProfesi').classList.contains('tampil')) kembaliLapisan();
 });
 
 /* =====================================================================

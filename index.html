@@ -2538,7 +2538,7 @@ async function renderStatistik(isi){
       <h3 class="st-judul st-biru"><i class="fa-solid fa-graduation-cap"></i> Pendidikan Terakhir dan Profesi</h3>
       <div class="kr-sub" style="margin-top:0">Pendidikan Terakhir</div>
       <div class="st-bar"><canvas id="stPendidikan"></canvas></div>
-      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat S2 dan S3.</div>
+      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun. Pelajar di atas 20 tahun dihitung SMA; Mahasiswa di atas 25 tahun dihitung Sarjana (kecuali pendidikan tercatat S1/S2/S3) • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat S2 dan S3.</div>
       ${htmlPekerjaan(d, 'stProfesi')}
     </div>` : '');
 
@@ -2555,7 +2555,7 @@ async function renderStatistik(isi){
     chartStat.push(new Chart($('stPendidikan'), { type:'bar',
       data:{ labels:['SD','SMP','SMA','Diploma','Sarjana','Pascasarjana'],
         datasets:[{ label:'Jiwa', data:[pd.sd||0, pd.smp||0, pd.sma||0, pd.diploma||0, pd.sarjana||0, pd.pascasarjana||0],
-          backgroundColor:'#1558c9', borderRadius:6, maxBarThickness:40 }] },
+          backgroundColor:WARNA_PENDIDIKAN, borderRadius:6, maxBarThickness:40 }] },
       options:opsiPendidikan(pd), plugins:[pluginNilai] }));
     gambarProfesi($('stProfesi'), d, chartStat);
   }
@@ -7350,6 +7350,7 @@ let chartProfesi = null;
 function hapusChartProfesi(){ if (chartProfesi){ chartProfesi.destroy(); chartProfesi = null; } }
 /* Batang Pascasarjana pada chart Pendidikan Terakhir bisa diklik: modal donut S2 dan S3 */
 const IDX_PASCA = 5;
+const WARNA_PENDIDIKAN = ['#dc2626', '#1558c9', '#64748b', '#38bdf8', '#16a34a', '#7c3aed'];   // SD merah, SMP biru, SMA abu-abu, Diploma biru muda, Sarjana hijau, Pascasarjana ungu
 function opsiPendidikan(pd){
   const opsi = opsiBar(false, false);
   opsi.interaction = { mode:'index', axis:'x', intersect:false };
@@ -7358,7 +7359,7 @@ function opsiPendidikan(pd){
   return opsi;
 }
 function bukaModalPasca(pd){
-  const bagian = [{ nama:'S2', warna:'#1558c9', jiwa:Number(pd.s2) || 0 }, { nama:'S3', warna:'#ff8a1f', jiwa:Number(pd.s3) || 0 }];
+  const bagian = [{ nama:'S2', warna:'#a78bfa', jiwa:Number(pd.s2) || 0 }, { nama:'S3', warna:'#6d28d9', jiwa:Number(pd.s3) || 0 }];
   const kosong = (aksesPenuh && pd.s2 === undefined) ? 'Data S2/S3 belum tersedia. Perbarui fungsi get_statistik_detail (06_dashboard_statistik.sql).' : 'Belum ada data.';
   bukaModalRincian('Pascasarjana', 'fa-user-graduate', bagian, null, kosong);
 }
@@ -7517,13 +7518,13 @@ async function bukaModalStat(kunci){
     isi.innerHTML = `
       <div class="kr-sub" style="margin-top:0">Pendidikan Terakhir</div>
       <div class="st-bar"><canvas id="msBar"></canvas></div>
-      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat S2 dan S3.</div>
+      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun. Pelajar di atas 20 tahun dihitung SMA; Mahasiswa di atas 25 tahun dihitung Sarjana (kecuali pendidikan tercatat S1/S2/S3) • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat S2 dan S3.</div>
       ${htmlPekerjaan(d, 'msProfesi')}`;
     const pd = d.pendidikan || {};
     chartModal.push(new Chart($('msBar'), { type:'bar',
       data:{ labels:['SD','SMP','SMA','Diploma','Sarjana','Pascasarjana'],
         datasets:[{ label:'Jiwa', data:[pd.sd||0, pd.smp||0, pd.sma||0, pd.diploma||0, pd.sarjana||0, pd.pascasarjana||0],
-          backgroundColor:'#1558c9', borderRadius:6, maxBarThickness:40 }] },
+          backgroundColor:WARNA_PENDIDIKAN, borderRadius:6, maxBarThickness:40 }] },
       options:opsiPendidikan(pd), plugins:[pluginNilai] }));
     gambarProfesi($('msProfesi'), d, chartModal);
   }

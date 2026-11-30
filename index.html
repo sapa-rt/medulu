@@ -1310,11 +1310,13 @@
   #isiSubform:has(>#stRincian){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start}
   #isiSubform:has(>#stRincian)>#stRincian{display:contents}
   #isiSubform:has(>#stRincian) .kartu-stat{min-width:0}
-  /* urutan di PC/tablet: Status Domisili, Keluarga Penerima Manfaat (kiri-kanan), lalu Data Warga Prioritas, Pendidikan Terakhir dan Profesi */
-  #isiSubform:has(>#stRincian) #stKartuPrioritas{order:1}
-  #isiSubform:has(>#stRincian) #stKartuPendidikan{order:2}
+  /* PC/tablet: kolom 1 = Status Domisili, Data Warga Prioritas, Keluarga Penerima Manfaat (3 baris); kolom 2 = Pendidikan Terakhir dan Profesi */
+  #isiSubform:has(>#stRincian) #stKartuStatus{grid-column:1;grid-row:2;align-self:start}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas{grid-column:1;grid-row:3;align-self:start}
+  #isiSubform:has(>#stRincian) #stKartuManfaat{grid-column:1;grid-row:4;align-self:start}
+  #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:2 / span 3;align-self:start}
   /* kartu Data Demografi: satu baris penuh, Jenis Kelamin (kiri) dan Usia (kanan) sebaris */
-  #isiSubform:has(>#stRincian)>.kartu-stat:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
+  #isiSubform:has(>#stRincian)>.kartu-stat:first-child{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.st-judul{grid-column:1/-1}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.kr-sub:nth-of-type(1){grid-column:1;grid-row:2}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.st-donut{grid-column:1;grid-row:3}
@@ -2521,7 +2523,7 @@ async function renderStatistik(isi){
   }
 
   wadah.innerHTML = (d ? `
-    <div class="kartu-stat">
+    <div class="kartu-stat" id="stKartuStatus">
       <h3 class="st-judul st-biru"><i class="fa-solid fa-house-user"></i> Status Domisili Warga</h3>
       <div class="st-bar"><canvas id="stStatus"></canvas></div>
       <div class="st-ket">WAT = Warga Asli Tinggal • WAP = Warga Asli Pindah • WDT = Warga Datang Tinggal • WDS = Warga Datang Sementara</div>
@@ -2530,7 +2532,7 @@ async function renderStatistik(isi){
       <h3 class="st-judul st-biru"><i class="fa-solid fa-star"></i> Data Warga Prioritas</h3>
       ${htmlPrioritas(pr, prGagal, 'stCerai')}
     </div>
-    <div class="kartu-stat">
+    <div class="kartu-stat" id="stKartuManfaat">
       <h3 class="st-judul st-biru"><i class="fa-solid fa-hand-holding-heart"></i> Keluarga Penerima Manfaat</h3>
       ${htmlKerentanan(kr, krGagal, 'stKr')}
     </div>` + (d ? `

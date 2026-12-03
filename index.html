@@ -2540,7 +2540,7 @@ async function renderStatistik(isi){
       <h3 class="st-judul st-biru"><i class="fa-solid fa-graduation-cap"></i> Pendidikan Terakhir dan Profesi</h3>
       <div class="kr-sub" style="margin-top:0">Pendidikan Terakhir</div>
       <div class="st-bar"><canvas id="stPendidikan"></canvas></div>
-      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun. Pelajar di atas 20 tahun dihitung SMA; Mahasiswa di atas 25 tahun dihitung Sarjana (kecuali pendidikan tercatat S1/S2/S3) • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat rincian S2 dan S3.</div>
+      <div class="st-ket">Ketuk batang Pascasarjana untuk melihat rincian S2 dan S3.</div>
       ${htmlPekerjaan(d, 'stProfesi')}
     </div>` : '');
 
@@ -7325,7 +7325,7 @@ function htmlPekerjaan(d, idCanvas){
   if (!(d && d.pekerjaan)) return aksesPenuh ? `<div class="kosong" style="margin:12px 0"><i class="fa-solid fa-triangle-exclamation"></i>Data pekerjaan belum tersedia. Perbarui fungsi get_statistik_detail (06_dashboard_statistik.sql).</div>` : '';
   return `<div class="kr-sub">Profesi</div>
     <div class="st-bar profesi"><canvas id="${idCanvas}"></canvas></div>
-    <div class="st-ket">Angka di atas batang: jumlah jiwa (jumlah KK tampil saat batang diketuk). Ketuk batang Pendidikan, Kesehatan, Keamanan, atau Karyawan untuk melihat rinciannya.</div>`;
+    <div class="st-ket">Ketuk batang Pendidikan, Kesehatan, Keamanan, atau Karyawan untuk melihat rinciannya.</div>`;
 }
 function gambarProfesi(canvas, d, daftar){
   const k = d && d.pekerjaan; if (!canvas || !k) return;
@@ -7520,7 +7520,7 @@ async function bukaModalStat(kunci){
     isi.innerHTML = `
       <div class="kr-sub" style="margin-top:0">Pendidikan Terakhir</div>
       <div class="st-bar"><canvas id="msBar"></canvas></div>
-      <div class="st-ket">SD, SMP, SMA: warga berusia di atas 20 tahun. Pelajar di atas 20 tahun dihitung SMA; Mahasiswa di atas 25 tahun dihitung Sarjana (kecuali pendidikan tercatat S1/S2/S3) • Diploma: D1–D3 • Sarjana: S1/D4 • Pascasarjana: S2-S3. Ketuk batang Pascasarjana untuk melihat rincian S2 dan S3.</div>
+      <div class="st-ket">Ketuk batang Pascasarjana untuk melihat rincian S2 dan S3.</div>
       ${htmlPekerjaan(d, 'msProfesi')}`;
     const pd = d.pendidikan || {};
     chartModal.push(new Chart($('msBar'), { type:'bar',

@@ -1310,11 +1310,18 @@
   #isiSubform:has(>#stRincian){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start}
   #isiSubform:has(>#stRincian)>#stRincian{display:contents}
   #isiSubform:has(>#stRincian) .kartu-stat{min-width:0}
-  /* PC/tablet: kolom 1 = Status Domisili, Data Warga Prioritas, Keluarga Penerima Manfaat (3 baris); kolom 2 = Pendidikan Terakhir dan Profesi */
-  #isiSubform:has(>#stRincian) #stKartuStatus{grid-column:1;grid-row:2;align-self:start}
-  #isiSubform:has(>#stRincian) #stKartuPrioritas{grid-column:1;grid-row:3;align-self:start}
-  #isiSubform:has(>#stRincian) #stKartuManfaat{grid-column:1;grid-row:4;align-self:start}
-  #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:2 / span 3;align-self:start}
+  /* PC/tablet: baris 2 = Status Domisili (kiri) + Keluarga Penerima Manfaat (kanan), sama tinggi;
+     baris 3 = Data Warga Prioritas (kiri) + Pendidikan Terakhir dan Profesi (kanan), sama tinggi */
+  #isiSubform:has(>#stRincian) #stKartuStatus{grid-column:1;grid-row:2;align-self:stretch}
+  #isiSubform:has(>#stRincian) #stKartuManfaat{grid-column:2;grid-row:2;align-self:stretch}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas{grid-column:1;grid-row:3;align-self:stretch}
+  #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:3;align-self:stretch}
+  /* kartu Prioritas: bila ditinggikan mengikuti kartu Pendidikan, sisa tinggi dibagi rata ke kotak (Disabilitas, Ibu Hamil, Lansia, Balita) dan grafik Cerai */
+  #isiSubform:has(>#stRincian) #stKartuPrioritas{display:flex;flex-direction:column}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas>.kr-dua{flex:1 1 auto;grid-template-rows:1fr 1fr;align-content:stretch}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas>.kr-sub{flex:none}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas>.st-bar{flex:1 1 calc(220px * var(--z));height:auto;min-height:calc(220px * var(--z))}
+  #isiSubform:has(>#stRincian) #stKartuPrioritas>.st-bar>canvas{position:absolute;left:0;top:0}
   /* kartu Data Demografi: satu baris penuh, Jenis Kelamin (kiri) dan Usia (kanan) sebaris */
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.st-judul{grid-column:1/-1}

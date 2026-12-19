@@ -862,6 +862,7 @@
   .st-legenda b{color:var(--biru-tua);margin-left:auto;padding-left:14px;text-align:right;font-variant-numeric:tabular-nums}
   .st-bar{position:relative;width:100%;height:220px}
   .st-bar.profesi{height:290px}
+  .st-bar.surat{height:300px}
   .st-ket{margin-top:10px;font-size:.66rem;color:var(--abu);line-height:1.5}
 
   /* Modal konfirmasi keluar */
@@ -1229,6 +1230,7 @@
   .subform-isi:not(.penuh){padding:24px max(24px,calc((100% - var(--lb)) / 2)) 32px}
   .st-bar{height:calc(220px * var(--z))}
   .st-bar.profesi{height:calc(290px * var(--z))}
+  .st-bar.surat{height:calc(300px * var(--z))}
   .st-donut .wadah{width:calc(130px * var(--z));height:calc(130px * var(--z))}
 
   .daftar-menu{display:grid;grid-template-columns:1fr 1fr}
@@ -1319,6 +1321,7 @@
   #isiSubform:has(>#stRincian) #stKartuManfaat{grid-column:2;grid-row:2;align-self:stretch}
   #isiSubform:has(>#stRincian) #stKartuPrioritas{grid-column:1;grid-row:3;align-self:start}
   #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:3;align-self:stretch}
+  #isiSubform:has(>#stRincian) #stKartuSurat{grid-column:1/-1;grid-row:4;align-self:start}
   /* kartu Data Demografi: satu baris penuh, Jenis Kelamin (kiri) dan Usia (kanan) sebaris */
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.st-judul{grid-column:1/-1}
@@ -1758,6 +1761,7 @@
         <div class="sp-slide"><button type="button" class="ds-btn" data-stat="usia" aria-label="Buka rincian Data Warga Prioritas"><img src="https://res.cloudinary.com/q7sznixw/image/upload/v1795842083/Warga_Prioritas_ybrr5y.webp" alt="Data Statistik 3: Jumlah Jiwa menurut Usia" draggable="false" loading="lazy"></button></div>
         <div class="sp-slide"><button type="button" class="ds-btn" data-stat="bantuan" aria-label="Buka rincian Keluarga Penerima Manfaat"><img src="https://res.cloudinary.com/q7sznixw/image/upload/v1795842083/Penerima_Manfaat_dwu3qc.webp" alt="Data Statistik 4: Data Bantuan" draggable="false" loading="lazy"></button></div>
         <div class="sp-slide"><button type="button" class="ds-btn" data-stat="pendidikan" aria-label="Buka rincian Pendidikan Terakhir dan Profesi"><img src="https://res.cloudinary.com/q7sznixw/image/upload/v1795822857/Infografis_Pendidikan_dan_Profesi_teks_vdgfqg.webp" alt="Data Statistik 5: Pendidikan Terakhir dan Profesi" draggable="false" loading="lazy"></button></div>
+        <div class="sp-slide"><button type="button" class="ds-btn" data-stat="surat" aria-label="Buka rincian Pelayanan Surat Pengantar RT"><img src="https://res.cloudinary.com/q7sznixw/image/upload/v1797644606/Pelayanan_Surat_Pengantar_RT_gvt4qj.webp" alt="Data Statistik 6: Pelayanan Surat Pengantar RT" draggable="false" loading="lazy"></button></div>
       </div>
       <div class="sp-titik" id="dsTitik" role="tablist" aria-label="Navigasi Data Statistik"></div>
 
@@ -1969,6 +1973,7 @@ let tokenSesi = null;
 let statistik = null;
 let statDetail = null;   // rincian get_statistik_detail untuk modal Data Statistik
 let statKr = null;       // hitungan Bantuan (get_statistik_kerentanan)
+let statSurat = null;      // surat pengantar yang telah diterbitkan per jenis (get_statistik_surat)
 let statPrioritas = null; // Disabilitas, Bumil, Lansia, Balita, Cerai (get_statistik_prioritas)
 let pollStatus = null, pollSelisih = 0, plTimer = null, plPoll = null, plIdAdmin = '';
 let chartGender = null;
@@ -2425,7 +2430,7 @@ document.addEventListener('keydown', e => {
 
 async function keluarSekarang(){
   try{ await db.rpc('logout_warga', { p_token: tokenSesi }); }catch(e){}
-  hapusToken(); tokenSesi = null; statistik = null; statDetail = null; statKr = null; statPrioritas = null; arData = null; telpLogin = '';
+  hapusToken(); tokenSesi = null; statistik = null; statDetail = null; statKr = null; statPrioritas = null; statSurat = null; arData = null; telpLogin = '';
   tampilkanLogin();
 }
 async function keluar(){
@@ -2440,7 +2445,7 @@ async function muatStatistik(){
     const { data, error } = await db.rpc('get_statistik', { p_token: tokenSesi });
     if (error) throw error;
     if (!data.ok){ hapusToken(); toast('Sesi berakhir, silakan masuk kembali.'); return tampilkanLogin(); }
-    statistik = data; statDetail = null; statKr = null; statPrioritas = null;
+    statistik = data; statDetail = null; statKr = null; statPrioritas = null; statSurat = null;
     $('angkaKK').textContent = fmt(data.jumlah_kk);
     $('angkaJiwa').textContent = fmt(data.jumlah_jiwa);
     $('angkaWafat').textContent = fmt(data.jumlah_wafat);
@@ -2512,10 +2517,12 @@ async function renderStatistik(isi){
   const pKr = ambilStatKr().then(v => { kr = v; }).catch(e => { console.error(e); krGagal = pesanKr(e); });
   let pr = null, prGagal = '';
   const pPr = ambilStatPrioritas().then(v => { pr = v; }).catch(e => { console.error(e); prGagal = pesanPrioritas(e); });
+  let sr = null, srGagal = '';
+  const pSr = ambilStatSurat().then(v => { sr = v; }).catch(e => { console.error(e); srGagal = pesanSurat(e); });
   let d = null, gagal = '';
   try{ d = await ambilStatDetail(); }
   catch(e){ console.error(e); gagal = e.message || 'Tidak dapat memuat rincian statistik. Periksa koneksi Anda.'; }
-  await Promise.all([pKr, pPr]);
+  await Promise.all([pKr, pPr, pSr]);
   if (versi !== versiSubform) return;
   const wadah = $('stRincian'), wUsia = $('stUsiaWadah'); if (!wadah || !wUsia) return;
 
@@ -2546,7 +2553,11 @@ async function renderStatistik(isi){
       <div class="st-bar"><canvas id="stPendidikan"></canvas></div>
       <div class="st-ket">Ketuk batang Pascasarjana untuk melihat rincian S2 dan S3.</div>
       ${htmlPekerjaan(d, 'stProfesi')}
-    </div>` : '');
+    </div>` : '') + `
+    <div class="kartu-stat" id="stKartuSurat">
+      <h3 class="st-judul st-biru"><i class="fa-solid fa-envelope-open-text"></i> Pelayanan Surat Pengantar RT</h3>
+      ${htmlSurat(sr, srGagal, 'stSurat')}
+    </div>`;
 
   if (d){
     const st = d.status || {};
@@ -2567,6 +2578,7 @@ async function renderStatistik(isi){
   }
   if (kr) gambarChartKr($('stKr'), kr, chartStat);
   if (pr) gambarCerai($('stCerai'), pr.cerai, chartStat);
+  if (sr) gambarSurat($('stSurat'), sr, chartStat);
 }
 
 /* ---------- Subform Program Kerja ---------- */
@@ -7223,7 +7235,8 @@ const MODAL_STAT = {
   status:     { judul:'Status Domisili Warga',  ikon:'fa-house-user' },
   usia:       { judul:'Data Warga Prioritas',              ikon:'fa-star' },
   bantuan:    { judul:'Keluarga Penerima Manfaat',         ikon:'fa-hand-holding-heart' },
-  pendidikan: { judul:'Pendidikan Terakhir dan Profesi',            ikon:'fa-graduation-cap' }
+  pendidikan: { judul:'Pendidikan Terakhir dan Profesi',            ikon:'fa-graduation-cap' },
+  surat:      { judul:'Pelayanan Surat Pengantar RT',      ikon:'fa-envelope-open-text' }
 };
 function hapusChartModal(){ chartModal.forEach(c => c.destroy()); chartModal = []; }
 async function ambilStatDetail(){
@@ -7288,6 +7301,51 @@ function gambarCerai(canvas, c, daftar){
       { label:'Laki-laki', data:[m.L || 0, h.L || 0], backgroundColor:'#1558c9', borderRadius:6, maxBarThickness:34 },
       { label:'Perempuan', data:[m.P || 0, h.P || 0], backgroundColor:'#ff8a1f', borderRadius:6, maxBarThickness:34 } ] },
     options:opsiBar(false, true), plugins:[pluginNilai] }));
+}
+/* ---- Pelayanan Surat Pengantar RT: jumlah surat yang telah diterbitkan (disetujui) per jenis ----
+   RPC get_statistik_surat(p_token) -> { ok, total, per_jenis:{ kode_jenis: jumlah } }  (20_statistik_surat.sql) */
+async function ambilStatSurat(){
+  if (statSurat) return statSurat;
+  const { data, error } = await db.rpc('get_statistik_surat', { p_token: tokenSesi });
+  if (error) throw error;
+  if (!data || !data.ok) throw new Error((data && data.pesan) || 'Gagal memuat data surat pengantar.');
+  statSurat = data;
+  return data;
+}
+function pesanSurat(e){
+  const msg = String((e && e.message) || '');
+  if (!aksesPenuh) return 'Data belum tersedia.';
+  if (e && (e.code === 'PGRST202' || /could not find the function/i.test(msg))) return 'Fungsi get_statistik_surat belum terpasang di Supabase. Jalankan 20_statistik_surat.sql.';
+  return msg || 'Data belum tersedia.';
+}
+const WARNA_JENIS_SURAT = ['#1558c9', '#ff8a1f', '#16a34a', '#e11d74', '#8b5cf6', '#06b6d4', '#f59e0b', '#0d9488', '#64748b'];
+function dataSurat(sr){
+  const per = (sr && sr.per_jenis) || {};
+  const semua = JENIS_SURAT.concat(JENIS_SURAT_ADMIN);
+  const jumlah = {};                                    // kunci bisa berupa kode ("sk_umum") atau nama jenis
+  Object.keys(per).forEach(k => {
+    const j = semua.find(([kode, nama]) => kode.toLowerCase() === k.toLowerCase() || nama.toLowerCase() === k.toLowerCase());
+    const kunci = j ? j[0] : k;
+    jumlah[kunci] = (jumlah[kunci] || 0) + (Number(per[k]) || 0);
+  });
+  const daftar = semua.map(([kode, nama], i) => ({ nama:nama.replace(/^Surat Keterangan /, ''), jumlah:jumlah[kode] || 0, warna:WARNA_JENIS_SURAT[i % WARNA_JENIS_SURAT.length] }));
+  Object.keys(jumlah).filter(k => !semua.some(x => x[0] === k)).forEach(k => daftar.push({ nama:k, jumlah:jumlah[k], warna:'#94a3b8' }));
+  return daftar.sort((a, b) => b.jumlah - a.jumlah);
+}
+function htmlSurat(sr, gagal, idCanvas){
+  if (!sr) return `<div class="kosong" style="margin:12px 0"><i class="fa-solid fa-triangle-exclamation"></i>${esc(gagal || 'Data belum tersedia.')}</div>`;
+  const total = dataSurat(sr).reduce((n, x) => n + x.jumlah, 0);
+  return `<div class="st-bar surat"><canvas id="${idCanvas}"></canvas></div>
+    <div class="st-ket">Jumlah surat pengantar yang telah diterbitkan (disetujui) menurut jenis. Total: ${fmt(total)} surat.</div>`;
+}
+function gambarSurat(canvas, sr, daftar){
+  if (!canvas || !sr) return;
+  const d = dataSurat(sr), opsi = opsiBar(true, false);
+  opsi.layout.padding.right = 30;
+  daftar.push(new Chart(canvas, { type:'bar',
+    data:{ labels:d.map(x => x.nama), datasets:[{ label:'Surat', data:d.map(x => x.jumlah),
+      backgroundColor:d.map(x => x.warna), borderRadius:6, maxBarThickness:22 }] },
+    options:opsi, plugins:[pluginNilai] }));
 }
 function htmlKerentanan(kr, gagal, idCanvas){      // kartu Keluarga Penerima Manfaat: hanya infografik penerima bantuan
   if (!kr) return `<div class="kosong" style="margin:12px 0"><i class="fa-solid fa-triangle-exclamation"></i>${esc(gagal || 'Data belum tersedia.')}</div>`;
@@ -7470,6 +7528,16 @@ async function bukaModalStat(kunci){
     if (versi !== versiModalStat) return;
     isi.innerHTML = htmlPrioritas(pr, prGagal, 'msCerai');
     if (pr) gambarCerai($('msCerai'), pr.cerai, chartModal);
+    return;
+  }
+
+  /* Gambar 6: Pelayanan Surat Pengantar RT */
+  if (kunci === 'surat'){
+    let sr = null, srGagal = '';
+    try{ sr = await ambilStatSurat(); }catch(e){ console.error(e); srGagal = pesanSurat(e); }
+    if (versi !== versiModalStat) return;
+    isi.innerHTML = htmlSurat(sr, srGagal, 'msSurat');
+    if (sr) gambarSurat($('msSurat'), sr, chartModal);
     return;
   }
 

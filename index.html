@@ -1312,16 +1312,17 @@
   details.md-seksi[data-k="pribadi"] .md-isi{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:start}
 
   /* Data Statistik: 2 kartu sebaris (empat kartu di bawah Data Demografi) */
-  #isiSubform:has(>#stRincian){display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-content:start}
+  #isiSubform:has(>#stRincian){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:0 16px;align-content:start}
   #isiSubform:has(>#stRincian)>#stRincian{display:contents}
   #isiSubform:has(>#stRincian) .kartu-stat{min-width:0}
   /* PC/tablet: baris 2 = Status Domisili (kiri) + Keluarga Penerima Manfaat (kanan), sama tinggi;
-     baris 3 = Data Warga Prioritas (kiri, ukuran asli) + Pendidikan Terakhir dan Profesi (kanan) */
+     baris 3 = Data Warga Prioritas (kiri, ukuran asli) + Pendidikan Terakhir dan Profesi (kanan, memanjang 2 baris);
+     baris 4 = Pelayanan Surat Pengantar RT tepat di bawah Data Warga Prioritas (kolom kiri) */
   #isiSubform:has(>#stRincian) #stKartuStatus{grid-column:1;grid-row:2;align-self:stretch}
   #isiSubform:has(>#stRincian) #stKartuManfaat{grid-column:2;grid-row:2;align-self:stretch}
   #isiSubform:has(>#stRincian) #stKartuPrioritas{grid-column:1;grid-row:3;align-self:start}
-  #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:3;align-self:stretch}
-  #isiSubform:has(>#stRincian) #stKartuSurat{grid-column:1/-1;grid-row:4;align-self:start}
+  #isiSubform:has(>#stRincian) #stKartuPendidikan{grid-column:2;grid-row:3 / span 2;align-self:stretch}
+  #isiSubform:has(>#stRincian) #stKartuSurat{grid-column:1;grid-row:4;align-self:start}
   /* kartu Data Demografi: satu baris penuh, Jenis Kelamin (kiri) dan Usia (kanan) sebaris */
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-items:start}
   #isiSubform:has(>#stRincian)>.kartu-stat:first-child>.st-judul{grid-column:1/-1}
